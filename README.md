@@ -11,7 +11,7 @@ A cron job that fails writes to a log file nobody reads. A cron job whose entry 
 | The job ran and exited non-zero | `wrap.sh` | The watchdog only sees a heartbeat, and a job that fails fast still leaves a fresh one |
 | The job never ran | `watchdog.sh` | A script that never starts cannot report on itself |
 
-## Use
+## Usage
 
 Put the job behind the wrapper in your crontab, and add one line to `jobs.conf`:
 

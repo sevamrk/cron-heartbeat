@@ -37,6 +37,13 @@ Alerts go through any command that takes the message as `$1` and exits 0 only wh
 
 The message text is escaped for Telegram Markdown v1. With another channel you will want to change the `md()` and `code()` helpers at the top of both scripts.
 
+## Make it yours
+
+1. Write your own `jobs.conf` from `jobs.conf.example`.
+2. Point `NOTIFY_CMD` at your notifier, or set the two Telegram variables and use `examples/notify-telegram.sh`.
+3. Put each crontab line behind `wrap.sh`, then schedule `watchdog.sh` hourly.
+4. Optional: set `HEARTBEAT_STATE_DIR` to keep heartbeats outside the checkout.
+
 ## Rules the scripts keep
 
 1. The alert state is saved only after delivery is confirmed. If the send fails, the old state stays and the next run retries. Saving "already alerted" after a failed send would silence that alarm for good.
@@ -66,6 +73,10 @@ make test
 ```
 
 19 checks in `tests/run.sh`. They use a mock notifier that records messages and can be switched to failing, so they need no network and no credentials.
+
+## Provenance
+
+I wrote the first version for a server of my own that ran several cron jobs and reported none of their failures. This repository is a rewrite of that for general use: the notifier is a plug-in, the paths are configurable, and the tests are new.
 
 ## Licence
 

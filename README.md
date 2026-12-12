@@ -76,7 +76,7 @@ make test
 
 ## Provenance
 
-I wrote the first version for a server of my own that ran several cron jobs and reported none of their failures. This repository is a rewrite of that for general use: the notifier is a plug-in, the paths are configurable, and the tests are new.
+The first version ran on a server of mine whose cron jobs reported none of their failures; I built it with AI coding agents. This repository is a rewrite of that for general use: the notifier is a plug-in, the paths are configurable, and the tests are new.
 
 ## Licence
 

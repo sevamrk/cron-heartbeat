@@ -1,0 +1,4 @@
+# <name>  <max_age_minutes>  <description shown in the alert>
+# Use about twice the run interval, so one skipped run does not page you.
+nightly-backup	2880	Nightly backup at 03:40
+weekly-report	11520	Weekly report, Mondays at 03:00

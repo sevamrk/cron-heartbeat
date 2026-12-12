@@ -106,8 +106,8 @@ fi
 
 # --- per-job alerting, transition-only, commit-after-delivery ---------------------
 for entry in ${problems[@]+"${problems[@]}"}; do
-	jname="${entry%%$TAB*}"
-	jmsg="${entry#*$TAB}"
+	jname="${entry%%"$TAB"*}"
+	jmsg="${entry#*"$TAB"}"
 	sfile="$STATE/.wd-$jname.status"
 	[[ "$(cat "$sfile" 2>/dev/null || echo OK)" == BAD ]] && continue   # already reported
 	if [[ "$jmsg" == ALREADY* ]]; then echo BAD > "$sfile"; continue; fi
@@ -121,8 +121,8 @@ Log: $LOG"; then
 done
 
 for entry in ${healthy[@]+"${healthy[@]}"}; do
-	jname="${entry%%$TAB*}"
-	jage="${entry#*$TAB}"
+	jname="${entry%%"$TAB"*}"
+	jage="${entry#*"$TAB"}"
 	sfile="$STATE/.wd-$jname.status"
 	if [[ "$(cat "$sfile" 2>/dev/null || echo OK)" == BAD ]]; then
 		if send "✅ job \`$(code "$jname")\` is healthy again (last success $jage ago)"; then
@@ -182,8 +182,8 @@ $(( fail_count - prev_count )) alert(s) were rejected and did NOT arrive. Check 
 fi
 
 # Log lines use raw names; only Telegram needs the sanitising.
-prob_names=(); for e in ${problems[@]+"${problems[@]}"}; do prob_names+=("${e%%$TAB*}"); done
-ok_names=();   for e in ${healthy[@]+"${healthy[@]}"};  do ok_names+=("${e%%$TAB*}"); done
+prob_names=(); for e in ${problems[@]+"${problems[@]}"}; do prob_names+=("${e%%"$TAB"*}"); done
+ok_names=();   for e in ${healthy[@]+"${healthy[@]}"};  do ok_names+=("${e%%"$TAB"*}"); done
 
 if (( ${#problems[@]} > 0 )); then
 	status=BAD

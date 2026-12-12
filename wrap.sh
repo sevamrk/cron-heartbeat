@@ -42,6 +42,7 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $name: $*" >> "$LOG"; }
 #            backslash escapes do NOT work (they would render as a visible "max\_age");
 #            only a stray backtick is dangerous, because it closes the span early.
 # Using md() inside a code span is a real bug, not a nicety.
+# shellcheck disable=SC2329
 md() { sed -e 's/\\/\\\\/g' -e 's/[`*_[]/\\&/g' <<<"$1"; }
 code() { tr '`' "'" <<<"$1"; }
 # Telegram rejects sendMessage over 4096 chars, so an unbounded output block would make

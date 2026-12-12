@@ -1,0 +1,2 @@
+# check() takes its condition as a single-quoted string and evaluates it later.
+disable=SC2016,SC2034

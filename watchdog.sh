@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# watchdog.sh — catches the failure wrap.sh structurally cannot: a job that never ran.
+# watchdog.sh, catches the failure wrap.sh structurally cannot: a job that never ran.
 #
 # A job that dies inside its own script can report that. A job whose cron entry was
 # deleted, whose interpreter vanished, or whose machine was off, reports nothing at all
-# — and silence looks exactly like success. This checks heartbeat AGE instead.
+#, and silence looks exactly like success. This checks heartbeat AGE instead.
 #
 # Reads jobs.conf:  <name>  <max_age_minutes>  <description>
 #
@@ -16,7 +16,7 @@
 #  4. Interpolated text is sanitised for Telegram Markdown v1 (see md/code below). One
 #     stray special makes Telegram reject the message with HTTP 400 and the alert never
 #     arrives. Found the hard way: an alert containing the literal word "max_age" was
-#     silently dropped — the lone underscore opened an italic entity that never closed.
+#     silently dropped, the lone underscore opened an italic entity that never closed.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -32,11 +32,11 @@ now=$(date +%s)
 ts_now="$(date '+%Y-%m-%d %H:%M:%S')"
 
 log() { echo "[$ts_now] $*" >> "$LOG"; }
-send() { bash "$NOTIFY" "$1" >/dev/null 2>&1 && return 0; log "ALERT SEND FAILED — state NOT committed, will retry"; return 1; }
+send() { bash "$NOTIFY" "$1" >/dev/null 2>&1 && return 0; log "ALERT SEND FAILED, state NOT committed, will retry"; return 1; }
 
 # Markdown v1 has two contexts and they need DIFFERENT sanitising:
-#   md()   — plain text OUTSIDE any entity. Backslash escapes work here.
-#   code() — text going INSIDE a `code span`. Content there is literal, so backslash
+#   md()  , plain text OUTSIDE any entity. Backslash escapes work here.
+#   code(), text going INSIDE a `code span`. Content there is literal, so backslash
 #            escapes do NOT work and would render as a visible "max\_age"; only a stray
 #            backtick is dangerous, because it closes the span early.
 # Using md() inside a code span is a real bug, not a nicety.
@@ -45,7 +45,7 @@ code() { tr '`' "'" <<<"$1"; }
 
 if [[ ! -r "$CONF" ]]; then
 	log "FATAL: jobs.conf missing or unreadable at $CONF"
-	send "🚨 *cron-heartbeat is broken* — jobs.conf is missing or unreadable. Nothing is being monitored."
+	send "🚨 *cron-heartbeat is broken*, jobs.conf is missing or unreadable. Nothing is being monitored."
 	exit 2
 fi
 
@@ -55,7 +55,7 @@ problems=()
 healthy=()
 parsed=0
 
-# `|| [[ -n "$name" ]]` so a final line without a trailing newline is still processed —
+# `|| [[ -n "$name" ]]` so a final line without a trailing newline is still processed -
 # otherwise a stray editor save silently drops the last job from monitoring.
 while read -r name max_age desc || [[ -n "${name:-}" ]]; do
 	[[ -z "${name// }" || "$name" == \#* ]] && continue
@@ -64,7 +64,7 @@ while read -r name max_age desc || [[ -n "${name:-}" ]]; do
 	e_desc="$(md "$desc")"         # plain text
 
 	if ! [[ "${max_age:-}" =~ ^[0-9]+$ ]]; then
-		problems+=("$name$TAB⚠️ \`$c_name\` — bad max-age \"$(md "${max_age:-}")\" in jobs.conf (want integer minutes)")
+		problems+=("$name$TAB⚠️ \`$c_name\`, bad max-age \"$(md "${max_age:-}")\" in jobs.conf (want integer minutes)")
 		parsed=$((parsed + 1))
 		continue
 	fi
@@ -72,13 +72,13 @@ while read -r name max_age desc || [[ -n "${name:-}" ]]; do
 
 	hb="$STATE/$name.hb"
 	if [[ ! -f "$hb" ]]; then
-		problems+=("$name$TAB❓ \`$c_name\` — never ran (no heartbeat). $e_desc")
+		problems+=("$name$TAB❓ \`$c_name\`, never ran (no heartbeat). $e_desc")
 		continue
 	fi
 
 	read -r ts rc _rest < "$hb" 2>/dev/null || true
 	if ! [[ "${ts:-}" =~ ^[0-9]+$ && "${rc:-}" =~ ^[0-9]+$ ]]; then
-		problems+=("$name$TAB⚠️ \`$c_name\` — corrupt heartbeat file (\"$(md "$(head -c 60 "$hb" 2>/dev/null)")\"). $e_desc")
+		problems+=("$name$TAB⚠️ \`$c_name\`, corrupt heartbeat file (\"$(md "$(head -c 60 "$hb" 2>/dev/null)")\"). $e_desc")
 		continue
 	fi
 
@@ -87,12 +87,12 @@ while read -r name max_age desc || [[ -n "${name:-}" ]]; do
 		# wrap.sh already alerted for this exact heartbeat -> still a problem (keeps the
 		# job BAD and enables the recovery message) but do not send a duplicate.
 		if [[ "$(cat "$STATE/$name.alerted" 2>/dev/null || echo)" == "$ts" ]]; then
-			problems+=("$name${TAB}ALREADY🔴 \`$c_name\` — failing (exit $rc, ${age_min}m ago)")
+			problems+=("$name${TAB}ALREADY🔴 \`$c_name\`, failing (exit $rc, ${age_min}m ago)")
 		else
-			problems+=("$name$TAB🔴 \`$c_name\` — last run FAILED (exit $rc, ${age_min}m ago). $e_desc")
+			problems+=("$name$TAB🔴 \`$c_name\`, last run FAILED (exit $rc, ${age_min}m ago). $e_desc")
 		fi
 	elif (( age_min > max_age )); then
-		problems+=("$name$TAB⏰ \`$c_name\` — stale: last success ${age_min}m ago, expected within ${max_age}m. $e_desc")
+		problems+=("$name$TAB⏰ \`$c_name\`, stale: last success ${age_min}m ago, expected within ${max_age}m. $e_desc")
 	else
 		healthy+=("$name$TAB${age_min}m")
 	fi
@@ -100,7 +100,7 @@ done < "$CONF"
 
 if (( parsed == 0 )); then
 	log "FATAL: jobs.conf parsed 0 jobs"
-	send "🚨 *cron-heartbeat is broken* — jobs.conf defines no jobs. Nothing is being monitored."
+	send "🚨 *cron-heartbeat is broken*, jobs.conf defines no jobs. Nothing is being monitored."
 	exit 2
 fi
 
@@ -163,14 +163,14 @@ if [[ -n "$NOTIFY_LOG" && -r "$NOTIFY_LOG" ]]; then
 	elif (( fail_count > prev_count )); then
 		newest_fail="$(grep -E "$FAIL_RE" "$NOTIFY_LOG" 2>/dev/null | tail -1)"
 		notifier_issue="alert channel dropped $(( fail_count - prev_count )) message(s)"
-		log "notifier-health: NEW delivery failure — $newest_fail"
+		log "notifier-health: NEW delivery failure, $newest_fail"
 		send "⚠️ *Alert channel had a delivery failure*
 
 $(md "$(cut -c1-160 <<<"$newest_fail")")
 
 $(( fail_count - prev_count )) alert(s) were rejected and did NOT arrive. Check $NOTIFY_LOG." || true
 
-		# Deliberately advance the count REGARDLESS of whether that send succeeded — the
+		# Deliberately advance the count REGARDLESS of whether that send succeeded, the
 		# opposite of the commit-after-delivery rule used for job alerts, and for a reason.
 		# If this meta-alert cannot be delivered, the channel is dead; retrying cannot help,
 		# and each failed attempt appends another FAIL line, which would look like a fresh
@@ -187,26 +187,26 @@ ok_names=();   for e in ${healthy[@]+"${healthy[@]}"};  do ok_names+=("${e%%$TAB
 
 if (( ${#problems[@]} > 0 )); then
 	status=BAD
-	log "BAD — ${#problems[@]} problem(s): ${prob_names[*]}${notifier_issue:+ | $notifier_issue}"
+	log "BAD, ${#problems[@]} problem(s): ${prob_names[*]}${notifier_issue:+ | $notifier_issue}"
 elif [[ -n "$notifier_issue" ]]; then
 	# Jobs are fine but the channel dropped something: still not a clean bill of health,
 	# or the log, exit status and weekly digest would all say OK while alerts went missing.
 	status=BAD
-	log "BAD — jobs healthy but $notifier_issue"
+	log "BAD, jobs healthy but $notifier_issue"
 else
 	status=OK
-	log "OK — ${#healthy[@]} job(s) healthy: ${ok_names[*]}"
+	log "OK, ${#healthy[@]} job(s) healthy: ${ok_names[*]}"
 fi
 tail -n "$LOG_KEEP" "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG"
 
 # --- weekly dead-man's-switch ------------------------------------------------------
-# Sunday, any hour from 09:00 on — not exactly 09, so a timer that misses the 09:00
+# Sunday, any hour from 09:00 on, not exactly 09, so a timer that misses the 09:00
 # window (downtime, Persistent=true catch-up) still delivers the digest that day.
 # Stamp only after confirmed delivery, so a failed send retries later the same day.
 if [[ "$(date +%u)" == "7" ]] && (( 10#$(date +%H) >= 9 )); then
 	stamp="$STATE/.digest-$(date +%G-%V)"
 	if [[ ! -f "$stamp" ]]; then
-		if send "📋 *Weekly heartbeat digest* — status: $status
+		if send "📋 *Weekly heartbeat digest*, status: $status
 Healthy: $(md "${ok_names[*]:-none}")
 Problems: $(md "${prob_names[*]:-none}")
 Alert channel: $(md "${notifier_issue:-no dropped messages since last check}")

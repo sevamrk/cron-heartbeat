@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# wrap.sh — run a scheduled job and record whether it worked.
+# wrap.sh, run a scheduled job and record whether it worked.
 #
 #   wrap.sh <name> -- <command> [args...]
 #
@@ -8,7 +8,7 @@
 #
 # CRITICAL INVARIANT: the status file is only updated AFTER the alert is confirmed
 # delivered. Recording "already alerted" on a send that actually failed would
-# suppress every future alert for that job — a monitor that has gone quiet because
+# suppress every future alert for that job, a monitor that has gone quiet because
 # it is broken looks exactly like one that has nothing to report. On send failure we
 # leave the old status in place so the next run retries.
 set -uo pipefail
@@ -37,8 +37,8 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $name: $*" >> "$LOG"; }
 # literal word "max_age" was silently dropped.
 #
 # TWO different sanitizers, because Markdown v1 has two different contexts:
-#   md()   — plain text OUTSIDE any entity. Backslash escapes work here.
-#   code() — text going INSIDE a `code span` or ``` fence. Content there is literal, so
+#   md()  , plain text OUTSIDE any entity. Backslash escapes work here.
+#   code(), text going INSIDE a `code span` or ``` fence. Content there is literal, so
 #            backslash escapes do NOT work (they would render as a visible "max\_age");
 #            only a stray backtick is dangerous, because it closes the span early.
 # Using md() inside a code span is a real bug, not a nicety.
@@ -68,7 +68,7 @@ send() {
 	if bash "$NOTIFY" "$1" >/dev/null 2>&1; then
 		return 0
 	fi
-	log "ALERT SEND FAILED — status NOT committed, will retry next run"
+	log "ALERT SEND FAILED, status NOT committed, will retry next run"
 	return 1
 }
 

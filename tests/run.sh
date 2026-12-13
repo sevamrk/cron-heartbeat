@@ -13,6 +13,8 @@ new_env() {
   export HEARTBEAT_STATE_DIR="$T/state" HEARTBEAT_LOG="$T/wrap.log" WATCHDOG_LOG="$T/wd.log"
   export JOBS_CONF="$T/jobs.conf" NOTIFY_CMD="$T/notify.sh" SENT="$T/sent" FLAG="$T/notifier-down"
   unset NOTIFY_LOG
+  # Mark this week's digest as sent, so a Sunday run does not add a message to the counts.
+  mkdir -p "$HEARTBEAT_STATE_DIR"; : > "$HEARTBEAT_STATE_DIR/.digest-$(date +%G-%V)"
   cat > "$NOTIFY_CMD" <<'M'
 #!/usr/bin/env bash
 [[ -e "$FLAG" ]] && exit 1
